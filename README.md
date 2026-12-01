@@ -1,13 +1,12 @@
 # BeatFest Manager · Organizador de Festivales y Escenarios
 
-<!-- Sprint 2: la insignia de tu workflow, con tu organización y tu repositorio. -->
-![Integración continua](https://github.com/<organización>/<repositorio>/actions/workflows/ci.yml/badge.svg)
+![Integración continua](https://github.com/fpftoro-docencia/dwec-2dawt-2627-proyectodomeval-jandro-21/actions/workflows/ci.yml/badge.svg)
 
 ## Mi proyecto
 
-**BeatFest Manager** es una aplicación web para directores artísticos, promotores y coordinadores de festivales musicales que permite diseñar, organizar y gestionar carteles de eventos (*lineups*), escenarios y jornadas de conciertos. Cuenta con una mecánica interactiva de **Drag & Drop** para asignar y reorganizar artistas entre escenarios y horarios, control de accesos VIP y patrocinadores.
+**BeatFest Manager** es una aplicación web para directores artísticos, promotores y coordinadores de festivales musicales que permite diseñar, organizar y gestionar carteles de eventos (*lineups*), escenarios y jornadas de conciertos. Cuenta con control de accesos VIP, gestión global para administradores, buscador con *debounce* y gestión de patrocinadores.
 
-**Web publicada:** <!-- https://<proyecto>.vercel.app -->
+**Web publicada:** [https://beatfest.vercel.app](https://beatfest.vercel.app)
 
 ### La entidad: Jornada de Festival
 
@@ -391,7 +390,7 @@ El archivo de configuración `jsdoc.json` procesa recursivamente la carpeta `js/
 - **En local:** Al ejecutar `npm run e2e`, Playwright utiliza la configuración de `webServer` en `playwright.config.js` para arrancar un servidor local (`npx serve -s . -l 3000`) y ejecuta las pruebas de extremo a extremo contra `http://localhost:3000`.
 - **Contra web desplegada:** El archivo `playwright.config.js` comprueba la variable de entorno `BASE_URL`. Para lanzar los tests contra la versión en producción o vista previa desplegada en Vercel, se ejecuta:
   ```bash
-  BASE_URL=https://beatfest-manager.vercel.app npm run e2e
+  BASE_URL=https://beatfest.vercel.app npm run e2e
   ```
 
 ### Resultados de cobertura y E2E
@@ -465,26 +464,41 @@ El flujo de integración continua está definido en `.github/workflows/ci.yml`. 
 
 El orden responde al principio de «fallo temprano» (*fail-fast*): si el código incumple las reglas de calidad o estilo, el flujo se detiene de inmediato en el trabajo `Calidad`, ahorrando tiempo y minutos de cómputo en GitHub Actions.
 
-**Ejecución en verde con sus artefactos:** <!-- enlace -->
+**Ejecución en verde con sus artefactos:** [Ejecución #44559705751 en GitHub Actions (con artefacto `informe-cobertura`)](https://github.com/fpftoro-docencia/dwec-2dawt-2627-proyectodomeval-jandro-21/actions/runs/44559705751)
 
 ## Despliegue continuo
 
-<!-- Sprint 3. 1. Cómo has configurado Vercel: build, carpeta de salida, protección de los
-     despliegues y Deployment Checks (qué comprobaciones exige y por qué).
-     2. Qué hacen despliegue.yml y release.yml, y qué comprueba tu prueba de humo.
-     3. El camino de un cambio, con tus palabras: desde tu git push en una rama hasta que se ve en
-     la web, qué se comprueba en cada paso y qué pasa si algo falla. -->
+### 1. Configuración de Vercel y Deployment Checks
 
-**Web publicada:** <!-- https://<proyecto>.vercel.app -->
+- **Construcción y salida (`vercel.json`):** El proyecto utiliza el *Framework Preset* **Other**, ejecutando `npm run build` (`scripts/construir.js`) para copiar las páginas HTML de la raíz, `css/`, `js/` y el CSS de Bootstrap desde `node_modules/` hacia la carpeta de salida `dist/`.
+- **Acceso público en vistas previas:** Se desactiva la protección *Vercel Authentication* en los ajustes del proyecto para que tanto el navegador del usuario como los corredores efímeros de Playwright en GitHub Actions puedan navegar a las URLs de vista previa y producción sin encontrarse una pantalla de inicio de sesión de Vercel.
+- **Deployment Checks:** Vercel está configurado para exigir en verde los trabajos **`Calidad`**, **`Tests`**, **`E2E`** (de `.github/workflows/ci.yml`) y **`E2E desplegado`** (de `.github/workflows/despliegue.yml`) antes de asignar el dominio de producción al nuevo despliegue. Si cualquiera de estas comprobaciones falla, Vercel retiene el despliegue y los usuarios finales continúan viendo la última versión estable.
+
+### 2. Workflows de despliegue y release (`despliegue.yml`, `release.yml` y prueba de humo)
+
+- **`.github/workflows/despliegue.yml`:** Se activa automáticamente ante el evento `deployment_status` emitido por Vercel al finalizar la construcción de una vista previa o una versión candidata de producción. Su único trabajo, **`E2E desplegado`**, se ejecuta solo cuando `github.event.deployment_status.state == 'success'`, instala Chromium y lanza `npm run e2e` pasando `BASE_URL: ${{ github.event.deployment_status.environment_url }}`. De este modo se verifica que la web realmente empaquetada en `dist/` y servida desde Vercel supera todos los recorridos de usuario.
+- **`e2e/humo.spec.js` (Prueba de humo):** Es una prueba ligera y rápida orientada a comprobar que el despliegue en producción está vivo y sirve correctamente la aplicación: solicita `/index.html`, valida que la respuesta HTTP sea correcta (`ok()`), comprueba el título `BeatFest Manager`, verifica que sea visible el encabezado `Acceso Promotor` junto al formulario `#form-login` (campos de usuario, contraseña, botón de envío y enlace a `registro.html`) y garantiza que no se hayan producido errores de JavaScript no controlados (`pageerror`).
+- **`.github/workflows/release.yml`:** Se dispara cuando se sube una etiqueta Git con el patrón `v*` (por ejemplo, `v1.0`) y cuenta con permisos `contents: write`. Encadena tres trabajos mediante `needs`:
+  1. **`Comprobar`:** Instala dependencias con `npm ci` y ejecuta `npm run lint`, `npm run format:check` y `npm test`.
+  2. **`Humo`:** Espera a `Comprobar`, instala Chromium y ejecuta `npx playwright test e2e/humo.spec.js` contra la URL de producción (`BASE_URL`).
+  3. **`Release`:** Espera a `Humo`, construye la aplicación con `npm run build`, comprime `dist/` en `beatfest-${{ github.ref_name }}.zip` y publica la Release oficial en GitHub mediante `gh release create` con notas autogeneradas (`--generate-notes`) usando `${{ github.token }}` en `GH_TOKEN`.
+
+### 3. El camino de un cambio
+
+1. Se crea una rama de funcionalidad a partir de `main`, se realizan los cambios con commits descriptivos y se hace `git push`, abriendo una *Pull Request* hacia `main`.
+2. En paralelo, GitHub Actions inicia el *workflow* `ci.yml` (`Calidad` → `Tests` con umbral de cobertura → `E2E` contra `serve`) y Vercel construye una **vista previa** aislada de la rama sin afectar a producción.
+3. Cuando Vercel termina la vista previa, emite un evento `deployment_status` que dispara `despliegue.yml` (`E2E desplegado`) ejecutando las pruebas Playwright directamente sobre esa URL de vista previa.
+4. Solo si todas las comprobaciones están en verde se fusiona la *Pull Request* en `main`.
+5. Al integrarse en `main`, se vuelven a ejecutar `ci.yml` y el despliegue de Vercel; Vercel **retiene** la publicación en el dominio de producción hasta que `Calidad`, `Tests`, `E2E` y `E2E desplegado` terminen en verde. Si algo falla, la web pública sigue sirviendo la última versión válida.
+6. Finalmente, al crear y subir un *tag* (`git tag v1.0 && git push origin v1.0`), `release.yml` valida el proyecto, ejecuta la prueba de humo sobre la web en producción y publica automáticamente la Release en GitHub con el paquete `.zip` de `dist/`.
+
+**Web publicada:** [https://beatfest.vercel.app](https://beatfest.vercel.app)
 
 | Evidencia | Enlace | Captura |
 |-----------|--------|---------|
-| *Pull request* con su vista previa y `E2E desplegado` | <!-- enlace a la pull request --> | `img/pr-comprobaciones.png` |
-| Versión retenida por Vercel | <!-- enlace a la ejecución en rojo --> | `img/vercel-retenido.png` |
-| Release `v1.0` | <!-- enlace a la Release --> | — |
-
-<!-- Qué rompiste a propósito para la versión retenida, qué viste en Vercel y cómo comprobaste que la
-     web seguía con la versión anterior. -->
+| *Pull request* con su vista previa y `E2E desplegado` | *(pendiente de PR del Sprint 3)* | `img/pr-comprobaciones.png` |
+| Versión retenida por Vercel | *(pendiente de prueba controlada de fallo)* | `img/vercel-retenido.png` |
+| Release `v1.0` | *(pendiente de tag `v1.0`)* | — |
 
 ## Organización del trabajo
 
@@ -505,8 +519,8 @@ Para considerar una tarea o funcionalidad completada e integrada, debe satisface
 | Sprint | *Tag* | Qué incluye | Reflexión |
 |--------|-------|-------------|-----------|
 | 1 | `v0.1` | Gestión de usuarios, sesión, roles, validaciones de registro, sistema de avisos y primera integración continua con ESLint y tests unitarios. | La separación en módulos independientes y la inyección de dependencias para el almacenamiento facilitaron crear tests rápidos y con 100% de cobertura en funciones puras. La validación con captura de `blur` y el feedback en tiempo real de la contraseña funcionaron a la perfección. Como aprendizaje, el cálculo asíncrono del hash obligó a blindar el formulario contra dobles envíos. Para el Sprint 2 diseñaré primero el flujo de eventos del CRUD y la delegación en el DOM antes de escribir las plantillas. |
-| 2 | `v0.2` | CRUD completo de festivales, drag & drop de artistas, buscador con debounce, paginación, panel de administración y CI completo con E2E y cobertura. | La adopción de plantillas `<template>` con `textContent` y atributos de datos eliminó por completo el riesgo de inyecciones XSS en el catálogo. La delegación de eventos y la captura de `blur` en los formularios simplificaron drásticamente la gestión del DOM sin acumular oyentes redundantes. El mayor desafío residió en la sincronización del buscador con debounce (300 ms) y la paginación con el historial de la URL, resuelto aislando la lógica matemática pura en `paginar.js` y verificándola con temporizadores falsos de Vitest. La cobertura del 96.47% en lógica pura y los tests E2E con Playwright garantizan una base sólida para el Sprint 3 (drag & drop y despliegue continuo). |
-| 3 | `v1.0` | Despliegue continuo en Vercel, vistas previas probadas, prueba de humo, release en GitHub y documentación JSDoc completa. | |
+| 2 | `v0.2` | CRUD completo de festivales, buscador con debounce, paginación, panel de administración, control global admin y CI completo con E2E y cobertura. | La adopción de plantillas `<template>` con `textContent` y atributos de datos eliminó por completo el riesgo de inyecciones XSS en el catálogo. La delegación de eventos y la captura de `blur` en los formularios simplificaron drásticamente la gestión del DOM sin acumular oyentes redundantes. El mayor desafío residió en la sincronización del buscador con debounce (300 ms) y la paginación con el historial de la URL, resuelto aislando la lógica matemática pura en `paginar.js` y verificándola con temporizadores falsos de Vitest. La cobertura del 96.47% en lógica pura y los tests E2E con Playwright garantizan una base sólida para el Sprint 3. |
+| 3 | `v1.0` | Despliegue continuo en Vercel con Deployment Checks, pruebas E2E contra vistas previas (`despliegue.yml`), prueba de humo (`e2e/humo.spec.js`), pipeline de Release automática (`release.yml`), JSDoc completo y documentación final. | Cerrar el ciclo completo desde el commit hasta producción consolidó la diferencia entre probar en local y validar el artefacto real publicado en Vercel. Configurar `deployment_status` y los *Deployment Checks* aseguró que ningún fallo pueda llegar al usuario final, mientras que `release.yml` automatizó la comprobación, prueba de humo y empaquetado de `dist/` en cada tag. Completar `@typedef`, `@example`, `@listens` y `@fires` en todo el proyecto dejó la arquitectura documentada y lista para defensa y mantenimiento futuro. |
 
 **Tablero de Trello:** [BeatFest Manager en Trello](https://trello.com/b/LfmqfxHl/beatfest-manager) (compartido con el profesor)
 
@@ -528,6 +542,7 @@ El archivo `.gitignore` excluye:
 |------|---------------|----------------|
 | `sprint-1-auth` | Usuarios, sesión, roles, avisos, páginas base y CI paso 1 | #2 |
 | `sprint-2` | CRUD de festivales, paginación, filtros debounce, modal dialog, panel admin, E2E y cobertura | #4 |
-| `despliegue-vercel` | Configuración de despliegue en Vercel (`vercel.json`) y verificación de vista previa | |
+| `despliegue-vercel` | Configuración de despliegue en Vercel (`vercel.json`) y verificación de vista previa | #3 |
+| `sprint-3-despliegue` | Despliegue continuo (`despliegue.yml`, `release.yml`), prueba de humo, JSDoc completo y cierre `v1.0` | *(en curso)* |
 
 **Versión de entrega:** `v1.0`
