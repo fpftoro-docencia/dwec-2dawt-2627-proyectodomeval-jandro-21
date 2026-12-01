@@ -651,12 +651,13 @@ flowchart TD
 - Pipeline de GitHub Actions actualizado con trabajo secuencial `E2E`, artefactos de cobertura y reporte Playwright.
 - Documentación técnica JSDoc generada limpiamente (`npm run docs`) y portadas de arquitectura en `README.md` y `blog/README.md`.
 
-### Sprint 3 (`v1.0`): 🔄 En curso (código y workflows listos; pendiente verificación con Vercel/PR/tag)
+### Sprint 3 (`v1.0`): 🔄 En curso (Vercel conectado al repo oficial; validando vista previa y E2E desplegado)
+- Repositorio oficial `fpftoro-docencia/dwec-2dawt-2627-proyectodomeval-jandro-21` conectado en Vercel (producción en `https://beatfest.vercel.app`), con *Vercel Authentication* desactivado y *Deployment Checks* (`Calidad`, `Tests`, `E2E`; pendiente añadir `E2E desplegado` tras su primera ejecución).
 - Workflows `.github/workflows/despliegue.yml` (E2E contra vistas previas y producción) y `.github/workflows/release.yml` (Release automática con zip).
 - Prueba de humo en `e2e/humo.spec.js`.
 - Documentación JSDoc completa en todos los módulos (`npm run docs`).
 - Documentación de despliegue continuo en `README.md` y entrada del Sprint 3 en `blog/README.md`.
-- Pendiente de validar con la URL real de Vercel, evidencias de PR (`img/pr-comprobaciones.png`), versión retenida (`img/vercel-retenido.png`) y tag `v1.0`.
+- Pendiente de validar vista previa en PR #5 (`img/pr-comprobaciones.png`), versión retenida (`img/vercel-retenido.png`) y tag `v1.0`.
 
 ---
 
