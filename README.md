@@ -496,9 +496,14 @@ El orden responde al principio de «fallo temprano» (*fail-fast*): si el códig
 
 | Evidencia | Enlace | Captura |
 |-----------|--------|---------|
-| *Pull request* con su vista previa y `E2E desplegado` | *(pendiente de PR del Sprint 3)* | `img/pr-comprobaciones.png` |
-| Versión retenida por Vercel | *(pendiente de prueba controlada de fallo)* | `img/vercel-retenido.png` |
-| Release `v1.0` | *(pendiente de tag `v1.0`)* | — |
+| *Pull request* con su vista previa y `E2E desplegado` | [PR #6](https://github.com/fpftoro-docencia/dwec-2dawt-2627-proyectodomeval-jandro-21/pull/6) · [Vista previa](https://dwec-2dawt-2-git-c2be15-alejandrodurillovargas21-9924s-projects.vercel.app) | ![Comprobaciones PR #6](img/pr-comprobaciones.png) |
+| Versión retenida por Vercel | [Ejecución en rojo #46723352779](https://github.com/fpftoro-docencia/dwec-2dawt-2627-proyectodomeval-jandro-21/actions/runs/46723352779) | ![Versión retenida en Vercel](img/vercel-retenido.png) |
+| Release `v1.0` | [Release v1.0](https://github.com/fpftoro-docencia/dwec-2dawt-2627-proyectodomeval-jandro-21/releases/tag/v1.0) | — |
+
+#### Explicación de la prueba de versión retenida
+- **Qué se rompió a propósito:** En el commit `79eff76` sobre `main` se modificó la aserción del título en `e2e/humo.spec.js` para esperar `/BeatFest ROTO INTENCIONALMENTE/i` en lugar de `/BeatFest Manager/i`.
+- **Qué ocurrió en GitHub Actions y en Vercel:** En el *workflow* `Integración continua` ([ejecución #46723352779](https://github.com/fpftoro-docencia/dwec-2dawt-2627-proyectodomeval-jandro-21/actions/runs/46723352779)), `Calidad` y `Tests` pasaron en verde, pero `E2E` falló en rojo. Como consecuencia, en Vercel el despliegue `5qvMpSqCP` quedó bloqueado en estado **`Checks Failed`** (*Environment: Production Staged*, con *Assigning Custom Domains* bloqueado por los *Deployment Checks*) sin promocionar a producción.
+- **Comprobación de que la web pública no cambió:** Al acceder a `https://beatfest.vercel.app/index.html` mientras el despliegue estaba retenido, seguía devolviendo el `<title>Iniciar Sesión · BeatFest Manager</title>` de la versión anterior en producción. Posteriormente se revirtió el cambio en `main` para devolver todo a verde.
 
 ## Organización del trabajo
 
@@ -544,6 +549,6 @@ El archivo `.gitignore` excluye:
 | `sprint-2` | CRUD de festivales, paginación, filtros debounce, modal dialog, panel admin, E2E y cobertura | #4 |
 | `despliegue-vercel` | Configuración de despliegue en Vercel (`vercel.json`) y verificación de vista previa | #3 |
 | `sprint-3-despliegue` | Despliegue continuo (`despliegue.yml`, `release.yml`), prueba de humo, JSDoc completo y cierre | #5 |
-| `sprint-3-evidencias` | Verificación de vista previa con `E2E desplegado`, versión retenida y evidencias `v1.0` | *(en curso)* |
+| `sprint-3-evidencias` | Verificación de vista previa con `E2E desplegado`, versión retenida y evidencias `v1.0` | #6 |
 
 **Versión de entrega:** `v1.0`
