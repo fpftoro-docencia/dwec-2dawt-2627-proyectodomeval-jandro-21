@@ -471,7 +471,7 @@ El orden responde al principio de «fallo temprano» (*fail-fast*): si el códig
 ### 1. Configuración de Vercel y Deployment Checks
 
 - **Construcción y salida (`vercel.json`):** El proyecto utiliza el *Framework Preset* **Other**, ejecutando `npm run build` (`scripts/construir.js`) para copiar las páginas HTML de la raíz, `css/`, `js/` y el CSS de Bootstrap desde `node_modules/` hacia la carpeta de salida `dist/`.
-- **Acceso público en vistas previas:** Se desactiva la protección *Vercel Authentication* en los ajustes del proyecto para que tanto el navegador del usuario como los corredores efímeros de Playwright en GitHub Actions puedan navegar a las URLs de vista previa y producción sin encontrarse una pantalla de inicio de sesión de Vercel.
+- **Acceso público en vistas previas:** Se desactiva la protección *Vercel Authentication* en los ajustes del proyecto para que tanto el navegador del usuario como los corredores efímeros de Playwright en GitHub Actions puedan navegar a las URLs de vista previa y producción sin encontrarse una pantalla de inicio de sesión de Vercel. Asimismo, en **Settings → Git** se mantiene activada la opción **`deployment_status Events`** para que Vercel dispare el evento `deployment_status` en GitHub tras cada vista previa y despliegue.
 - **Deployment Checks:** Vercel está configurado para exigir en verde los trabajos **`Calidad`**, **`Tests`**, **`E2E`** (de `.github/workflows/ci.yml`) y **`E2E desplegado`** (de `.github/workflows/despliegue.yml`) antes de asignar el dominio de producción al nuevo despliegue. Si cualquiera de estas comprobaciones falla, Vercel retiene el despliegue y los usuarios finales continúan viendo la última versión estable.
 
 ### 2. Workflows de despliegue y release (`despliegue.yml`, `release.yml` y prueba de humo)
@@ -543,6 +543,7 @@ El archivo `.gitignore` excluye:
 | `sprint-1-auth` | Usuarios, sesión, roles, avisos, páginas base y CI paso 1 | #2 |
 | `sprint-2` | CRUD de festivales, paginación, filtros debounce, modal dialog, panel admin, E2E y cobertura | #4 |
 | `despliegue-vercel` | Configuración de despliegue en Vercel (`vercel.json`) y verificación de vista previa | #3 |
-| `sprint-3-despliegue` | Despliegue continuo (`despliegue.yml`, `release.yml`), prueba de humo, JSDoc completo y cierre `v1.0` | *(en curso)* |
+| `sprint-3-despliegue` | Despliegue continuo (`despliegue.yml`, `release.yml`), prueba de humo, JSDoc completo y cierre | #5 |
+| `sprint-3-evidencias` | Verificación de vista previa con `E2E desplegado`, versión retenida y evidencias `v1.0` | *(en curso)* |
 
 **Versión de entrega:** `v1.0`
