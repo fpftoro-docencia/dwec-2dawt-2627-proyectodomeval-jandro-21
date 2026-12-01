@@ -13,7 +13,7 @@ test.describe('Prueba de humo: BeatFest Manager en producción', () => {
     expect(respuesta).not.toBeNull();
     expect(respuesta.ok()).toBe(true);
 
-    await expect(page).toHaveTitle(/BeatFest Manager/i);
+    await expect(page).toHaveTitle(/BeatFest ROTO INTENCIONALMENTE/i);
     await expect(page.getByRole('heading', { name: /acceso promotor/i })).toBeVisible();
 
     const formulario = page.locator('#form-login');
