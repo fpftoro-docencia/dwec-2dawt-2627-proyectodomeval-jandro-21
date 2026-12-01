@@ -1,5 +1,12 @@
 /**
- * Controlador de la página de registro de promotores (registro.html).
+ * Controlador de la página de registro de promotores (`registro.html`).
+ *
+ * HTML necesario en la página (`registro.html`):
+ * - `#form-registro`: Formulario (`novalidate`) con campos `nombre`, `correo`, `clave`, `repetirClave` y `aceptarTerminos`.
+ * - `#btn-registro-enviar`: Botón de envío protegido frente a doble clic.
+ * - `#req-longitud`, `#req-minuscula`, `#req-mayuscula`, `#req-cifra`: Indicadores visuales de requisitos de contraseña.
+ * - `#error-registro-nombre`, `#error-registro-correo`, `#error-registro-clave`, `#error-registro-repetir`, `#error-registro-terminos`: Cajas de error accesibles.
+ * - `#zona-avisos`: Región viva con `role="status"`.
  *
  * @module paginas/registro
  */
@@ -37,6 +44,11 @@ const SVG_CIRCLE = `<svg class="svg-req" viewBox="0 0 20 20" aria-hidden="true">
  * @param {Storage} [opciones.almacenSesion=sessionStorage]
  * @param {Function} [opciones.resumir=resumirClave]
  * @param {Function} [opciones.navegar]
+ * @listens blur - En fase de captura sobre `#form-registro` para validar cada campo al salir de él.
+ * @listens input - En los campos de texto y contraseña para feedback reactivo y requisitos en vivo.
+ * @listens change - En la casilla `aceptarTerminos`.
+ * @listens submit - En `#form-registro` para validar, crear el usuario e iniciar sesión.
+ * @fires module:componentes/avisos~aviso
  */
 export function iniciarPaginaRegistro(
   documento = document,

@@ -1,18 +1,37 @@
 /**
  * Sistema de avisos y notificaciones accesibles mediante eventos personalizados.
  *
+ * HTML necesario en la página:
+ * - Contenedor `#zona-avisos` con `role="status"` y `aria-live="polite"`.
+ *
  * @module componentes/avisos
  */
 import { leer, guardar, eliminar } from '../datos/almacen.js';
+
+/**
+ * Detalle transportado por el evento personalizado `aviso`.
+ *
+ * @typedef {object} AvisoDetalle
+ * @property {string} mensaje - Texto visible para la persona usuaria.
+ * @property {'success' | 'danger' | 'info' | 'warning' | 'error'} [tipo='info'] - Nivel visual de alerta Bootstrap.
+ */
+
+/**
+ * Evento personalizado emitido para notificar a la interfaz de usuario sin acoplamiento directo al DOM.
+ *
+ * @event module:componentes/avisos~aviso
+ * @type {CustomEvent<AvisoDetalle>}
+ */
 
 const CLAVE_AVISO_PENDIENTE = 'aviso_pendiente';
 
 /**
  * Lanza un evento personalizado 'aviso' con burbujeo.
  *
- * @param {EventTarget} elemento Elemento desde donde se dispara el evento (burbujeará hasta document).
- * @param {string} mensaje Texto accesible que se mostrará.
- * @param {'success' | 'danger' | 'info' | 'warning'} [tipo='info'] Tipo de aviso para aplicar clases de Bootstrap.
+ * @param {EventTarget} elemento - Elemento desde donde se dispara el evento (burbujeará hasta `document`).
+ * @param {string} mensaje - Texto accesible que se mostrará.
+ * @param {'success' | 'danger' | 'info' | 'warning'} [tipo='info'] - Tipo de aviso para aplicar clases de Bootstrap.
+ * @fires module:componentes/avisos~aviso
  */
 export function lanzarAviso(elemento, mensaje, tipo = 'info') {
   const destino = elemento || document;
@@ -50,11 +69,12 @@ export function consumirAvisoPendiente(almacen = sessionStorage) {
 }
 
 /**
- * Renderiza el mensaje en el contenedor con role="status" usando clases de alerta.
+ * Renderiza el mensaje en el contenedor `#zona-avisos` (`role="status"`) usando clases de alerta.
  *
  * @param {Document} documento
  * @param {string} mensaje
  * @param {string} tipo
+ * @listens click - En el botón `.btn-close` generado para descartar la alerta.
  */
 export function mostrarAvisoEnDOM(documento, mensaje, tipo) {
   const zona = documento.querySelector('#zona-avisos');
@@ -85,10 +105,12 @@ export function mostrarAvisoEnDOM(documento, mensaje, tipo) {
 }
 
 /**
- * Inicializa el sistema de avisos: registra el único oyente en document y consume avisos pendientes.
+ * Inicializa el sistema de avisos: registra el único oyente en `document` y consume avisos pendientes.
  *
  * @param {Document} [documento=document]
  * @param {Storage|object} [almacen=sessionStorage]
+ * @listens module:componentes/avisos~aviso
+ * @fires module:componentes/avisos~aviso
  */
 export function iniciarAvisos(documento = document, almacen = sessionStorage) {
   documento.addEventListener('aviso', (evento) => {

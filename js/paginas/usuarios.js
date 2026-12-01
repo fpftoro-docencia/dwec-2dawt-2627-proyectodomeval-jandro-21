@@ -1,8 +1,14 @@
 /**
- * Controlador de la página de gestión de promotores y roles (usuarios.html).
- * Exclusiva para usuarios con rol 'administrador'.
+ * Controlador de la página de gestión de promotores y roles (`usuarios.html`).
+ * Exclusiva para usuarios con rol `'administrador'`.
  * Permite buscar, paginar y conmutar el rol de administrador de otros promotores,
  * con salvaguarda accesible contra auto-degradación.
+ *
+ * HTML necesario en la página (`usuarios.html`):
+ * - Cabecera privada y `#zona-avisos`.
+ * - `#contenedor-usuarios`: Contenedor de filas de usuarios.
+ * - `#tpl-fila-usuario`: Plantilla `<template>` con `.usuario-nombre`, `.usuario-correo`, `.usuario-badge-rol`, `.usuario-num-jornadas` y `.btn-cambiar-rol`.
+ * - `#input-buscador-usuarios`, `#contador-usuarios`, `#mensaje-vacio-usuarios` y `#nav-paginacion-usuarios`.
  *
  * @module paginas/usuarios
  */
@@ -43,6 +49,9 @@ function normalizar(txt) {
  * @param {Storage} [opciones.almacenUsuarios=localStorage]
  * @param {Function} [opciones.navegar]
  * @param {number} [opciones.debounceMs=300]
+ * @listens input - En `#input-buscador-usuarios` para filtrar con debounce de 300 ms.
+ * @listens click - Delegado en `#contenedor-usuarios` para `.btn-cambiar-rol`.
+ * @fires module:componentes/avisos~aviso
  */
 export function iniciarPaginaUsuarios(
   documento = document,

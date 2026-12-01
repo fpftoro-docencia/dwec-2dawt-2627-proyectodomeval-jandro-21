@@ -1,8 +1,15 @@
 /**
- * Controlador de la página de alta y edición de jornadas (ficha.html).
+ * Controlador de la página de alta y edición de jornadas (`ficha.html`).
  * Implementa validación en tiempo real (fase de captura de blur e input),
  * campo condicional (suplemento VIP), grupo dinámico con template (patrocinadores)
  * y lectura normalizada mediante FormData.
+ *
+ * HTML necesario en la página (`ficha.html`):
+ * - Cabecera privada y `#zona-avisos`.
+ * - `#titulo-pagina-ficha` y `#form-jornada` (`novalidate`).
+ * - Campos: `#jornada-id`, `#jornada-propietario`, `#campo-nombre-jornada`, `#campo-fecha-evento`, `#campo-genero-musical`, `#campo-aforo-maximo`, `input[name="tipoAcceso"]`, `#contenedor-suplemento-vip`, `#campo-suplemento-vip`, `#error-suplemento-vip`, `#campo-codigo-licencia`, `#campo-telefono-contacto`, `#campo-cif-promotora`.
+ * - Grupo dinámico: `#contenedor-patrocinadores`, `#btn-agregar-patrocinador` y `<template id="tpl-patrocinador">`.
+ * - `#btn-guardar-jornada`.
  *
  * @module paginas/ficha
  */
@@ -29,7 +36,13 @@ import { iniciarTema } from '../componentes/tema.js';
  * @param {Storage} [opciones.almacenSesion=sessionStorage]
  * @param {Storage} [opciones.almacenJornadas=localStorage]
  * @param {Function} [opciones.navegar]
- * @param {string|null} [opciones.idJornada=null] ID forzado para tests de integración.
+ * @param {string|null} [opciones.idJornada=null] - ID forzado para tests de integración.
+ * @listens blur - En fase de captura sobre `#form-jornada` para validar campos al salir.
+ * @listens input - Sobre `#form-jornada` para revalidar campos con error mientras se corrigen.
+ * @listens change - En los radios `input[name="tipoAcceso"]` para mostrar/habilitar `#contenedor-suplemento-vip`.
+ * @listens click - En `#btn-agregar-patrocinador` y delegado en `#contenedor-patrocinadores` para `.btn-quitar-patrocinador`.
+ * @listens submit - En `#form-jornada` para validar y persistir con `FormData`.
+ * @fires module:componentes/avisos~aviso
  */
 export function iniciarPaginaFicha(
   documento = document,

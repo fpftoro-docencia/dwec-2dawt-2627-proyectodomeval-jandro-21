@@ -55,3 +55,31 @@
 
 3. **Por qué Playwright y las pruebas E2E van en la cúspide de la pirámide de testing:**  
    Las pruebas unitarias y de integración son muy rápidas y corren en memoria en Node.js con `happy-dom`. En cambio, las pruebas E2E ejecutan un navegador Chromium real, renderizan estilos y miden la interacción real del usuario de punta a punta. En el workflow de GitHub Actions, el trabajo `E2E` espera con `needs: tests` a que pasen la calidad y los tests unitarios con cobertura: si algo falla antes, no se gastan minutos de máquina virtual en instalar y ejecutar el navegador.
+
+---
+
+## 01/12/2026 · Sprint 3 · Despliegue Continuo, Vistas Previas, Prueba de Humo y Release
+
+### Dificultades y cómo las resolví
+
+1. **Diferencia entre probar en local (`serve`) y probar el artefacto construido en `dist/` desplegado en Vercel:**  
+   Durante el Sprint 2 todas las pruebas E2E se ejecutaban sobre la carpeta raíz servida con `serve`. Sin embargo, en producción Vercel solo sirve lo que `scripts/construir.js` copia a `dist/` (por ejemplo, `node_modules/bootstrap/dist/css/bootstrap.min.css`, `css/`, `js/` y los HTML). Si faltaba un fichero en la lista `CARPETAS` o fallaba una ruta relativa, el entorno local no lo detectaría. La solución fue parametrizar `playwright.config.js` con la variable `BASE_URL` y crear `.github/workflows/despliegue.yml`, que lanza la batería E2E directamente contra la URL real generada por Vercel (`github.event.deployment_status.environment_url`) en cada vista previa y despliegue de producción.
+
+2. **Protección de vistas previas (*Vercel Authentication*) bloqueando a Playwright:**  
+   Por defecto, Vercel protege las URLs de vista previa exigiendo iniciar sesión en Vercel. Cuando Playwright intentaba abrir esa URL desde GitHub Actions, recibía una pantalla de autenticación en lugar de `index.html`. Para solucionarlo, se desactivó la protección de despliegues en los ajustes del proyecto en Vercel manteniendo el repositorio público, permitiendo que `E2E desplegado` navegue libremente por las vistas previas.
+
+3. **Documentación JSDoc compatible con JSDoc 4 sin anotaciones de TypeScript:**  
+   Al enriquecer todos los módulos con `@typedef`, `@example`, `@listens` y `@fires`, era fácil introducir sintaxis propia de TypeScript que el analizador clásico de JSDoc 4 rechaza. Estandarizando las definiciones con etiquetas `@typedef` nativas y enlazando los eventos personalizados como `module:componentes/avisos~aviso`, `npm run docs` genera toda la documentación HTML en `docs/` sin errores.
+
+---
+
+### Problemas conceptuales
+
+1. **Qué es el evento `deployment_status` y cómo colabora con los *Deployment Checks* de Vercel:**  
+   En un pipeline tradicional de CI, GitHub Actions solo reacciona a `push` o `pull_request`. Pero para probar una web ya desplegada, GitHub Actions necesita esperar a que Vercel termine el build. Cuando Vercel concluye una construcción, envía a GitHub el evento `deployment_status` con el estado (`success`) y la dirección (`environment_url`). Nuestro *workflow* `despliegue.yml` escucha ese evento y ejecuta el trabajo `E2E desplegado`. A su vez, en Vercel configuramos los *Deployment Checks* exigiendo `Calidad`, `Tests`, `E2E` y `E2E desplegado`: así Vercel no asigna el dominio de producción hasta que los cuatro trabajos terminan en verde, protegiendo a los usuarios frente a versiones defectuosas.
+
+2. **Diferencia entre la batería E2E completa y la prueba de humo (`e2e/humo.spec.js`):**  
+   Las pruebas E2E (`sesion.spec.js` y `crud.spec.js`) simulan flujos completos creando usuarios y registros para verificar la lógica de negocio. En cambio, una **prueba de humo** (*smoke test*) ejecutada en `release.yml` tras publicar un tag verifica únicamente que el servicio en producción responde (`HTTP 2xx`), carga el título esperado y muestra los elementos clave del formulario `#form-login` sin errores de ejecución (`pageerror`). Es rápida, no ensucia ni depende de flujos largos y confirma que la publicación sigue viva antes de generar la Release oficial.
+
+3. **Automatización de Releases con etiquetas Git y `GH_TOKEN`:**  
+   Al ejecutar `git tag v1.0 && git push origin v1.0`, el *workflow* `release.yml` se activa con permisos `contents: write`. Tras validar linters, tests unitarios y la prueba de humo en producción, empaqueta `dist/` en un archivo `.zip` con el nombre de la etiqueta (`github.ref_name`) y utiliza `gh release create` autenticado con el token efímero `${{ github.token }}`, evitando almacenar secretos manuales en el repositorio.

@@ -2,6 +2,9 @@
  * Componente reutilizable de controles de paginación accesible para listado y usuarios.
  * Genera botones de Anterior, números de página y Siguiente con clases neo-brutalistas.
  *
+ * HTML necesario en la página:
+ * - Un elemento `<nav>` contenedor (ej. `#nav-paginacion` o `#nav-paginacion-usuarios`).
+ *
  * @module componentes/paginacion
  */
 
@@ -11,10 +14,11 @@
  * Acepta tanto un objeto de opciones `{ paginaActual, totalPaginas, alCambiarPagina }`
  * como argumentos posicionales `(contenedor, paginaActual, totalPaginas, alCambiarPagina)`.
  *
- * @param {HTMLElement} contenedor Elemento del DOM donde se insertará el bloque de paginación.
- * @param {object|number} opcionesOActual Opciones o número de página actual.
- * @param {number} [totalPaginasPosicional] Total de páginas si se llama posicionalmente.
- * @param {Function} [alCambiarPaginaPosicional] Callback si se llama posicionalmente.
+ * @param {HTMLElement} contenedor - Elemento del DOM donde se insertará el bloque de paginación.
+ * @param {object|number} opcionesOActual - Opciones o número de página actual.
+ * @param {number} [totalPaginasPosicional] - Total de páginas si se llama posicionalmente.
+ * @param {Function} [alCambiarPaginaPosicional] - Callback si se llama posicionalmente.
+ * @listens click - Delegado en la lista `.pagination-edgy` para cualquier botón `button[data-pagina]`.
  */
 export function renderizarPaginacion(
   contenedor,

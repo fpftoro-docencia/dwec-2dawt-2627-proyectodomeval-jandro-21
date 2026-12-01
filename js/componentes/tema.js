@@ -1,6 +1,9 @@
 /**
  * Gestor del tema visual (Modo Oscuro / Modo Claro) para BeatFest Manager.
  *
+ * HTML necesario en la página:
+ * - Botones con la clase `.btn-theme-toggle` para alternar el atributo `data-theme` en `<html>`.
+ *
  * @module componentes/tema
  */
 
@@ -72,6 +75,7 @@ export function conmutarTema(documento = document, almacen = localStorage) {
  *
  * @param {Document} [documento=document]
  * @param {Storage} [almacen=localStorage]
+ * @listens click - En todos los botones `.btn-theme-toggle` para alternar entre modo claro y oscuro.
  */
 export function iniciarTema(documento = document, almacen = localStorage) {
   const temaInicial = obtenerTemaActual(almacen);

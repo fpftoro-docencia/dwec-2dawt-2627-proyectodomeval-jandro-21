@@ -9,10 +9,12 @@
  * Lee y deserializa un valor de un almacenamiento tipo Storage.
  * Si la clave no existe o los datos están corruptos (JSON inválido), devuelve el valor por defecto.
  *
- * @param {Storage|object} almacen
- * @param {string} clave
- * @param {unknown} valorPorDefecto
- * @returns {unknown}
+ * @param {Storage|object} almacen - Almacenamiento (`localStorage`, `sessionStorage` o `AlmacenFalso`).
+ * @param {string} clave - Clave de almacenamiento a leer.
+ * @param {unknown} valorPorDefecto - Valor de respaldo si no existe o está corrupto.
+ * @returns {unknown} Valor deserializado o `valorPorDefecto`.
+ * @example
+ * const usuarios = leer(localStorage, 'usuarios', []);
  */
 export function leer(almacen, clave, valorPorDefecto) {
   try {

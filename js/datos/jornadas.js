@@ -9,6 +9,26 @@ import { leer, guardar } from './almacen.js';
 import { obtenerUsuarios } from './usuarios.js';
 
 /**
+ * Entidad principal del CRUD: Jornada de Festival.
+ *
+ * @typedef {object} Jornada
+ * @property {string} id - Identificador único (`jornada_...`).
+ * @property {string} propietario - Nombre del promotor propietario de la jornada.
+ * @property {string} nombreJornada - Título de la jornada musical (4-40 caracteres).
+ * @property {string} fechaEvento - Fecha del evento en formato `YYYY-MM-DD`.
+ * @property {string} generoMusical - Género musical principal (`rock`, `electronic`, `indie`, `metal`, `urban`).
+ * @property {number} aforoMaximo - Capacidad máxima de asistentes (50 - 100.000).
+ * @property {'general' | 'vip' | 'barra_libre'} tipoAcceso - Modalidad de acceso al recinto.
+ * @property {number} [suplementoVip] - Importe adicional cuando `tipoAcceso` es `'vip'`.
+ * @property {Array<string>} [patrocinadores] - Lista de marcas patrocinadoras (0 a 3 elementos).
+ * @property {string} codigoLicencia - Código de licencia con formato `FEST-AAAA-XXXX`.
+ * @property {string} telefonoContacto - Teléfono móvil español de 9 dígitos.
+ * @property {string} cifPromotora - Identificador fiscal español (CIF, DNI o NIE) validado.
+ * @property {string} creadoEn - Fecha de creación en formato ISO 8601.
+ * @property {string} actualizadoEn - Fecha de última modificación en formato ISO 8601.
+ */
+
+/**
  * Genera la clave de almacenamiento propia para las jornadas de un usuario concreto.
  *
  * @param {string} nombreUsuario

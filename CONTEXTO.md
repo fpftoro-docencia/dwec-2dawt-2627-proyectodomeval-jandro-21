@@ -149,6 +149,18 @@ Este documento actúa como la **memoria técnica y el contexto global** del proy
 
 ---
 
+### Sesión 6: 01/12/2026 · Sprint 3 (Despliegue Continuo, Prueba de Humo, Release y JSDoc)
+- **Petición del usuario:** *"hazme el sprint 3 del proyecto, tienes prohibido cambiar de repositorio, ya esta subido a vercel pero quiero que lo termines"*.
+- **Restricción crítica respetada:** Se mantiene estrictamente el repositorio oficial `fpftoro-docencia/dwec-2dawt-2627-proyectodomeval-jandro-21` (`origin`), trabajando en la rama `sprint-3-despliegue`.
+- **Desarrollo técnico implementado:**
+  1. *Prueba de humo (`e2e/humo.spec.js`):* Verificación en producción de HTTP 2xx, título, formulario de acceso `#form-login`, enlace de registro y cero `pageerror`.
+  2. *Workflow de pruebas sobre despliegues (`.github/workflows/despliegue.yml`):* Escucha `deployment_status` cuando `state == 'success'` y lanza el job `E2E desplegado` con `BASE_URL` apuntando a `github.event.deployment_status.environment_url`.
+  3. *Workflow de Release automática (`.github/workflows/release.yml`):* Escucha tags `v*` y encadena `Comprobar` → `Humo` → `Release` (empaquetado de `dist/` en zip y publicación con `gh release create`).
+  4. *JSDoc completo en todos los módulos (`js/`):* Definición de `@typedef` (`Usuario`, `UsuarioPublico`, `DatosRegistro`, `Sesion`, `Jornada`, `ResultadoValidacion`, `RequisitosClave`, `AvisoDetalle`), `@example` en todas las funciones puras, `@fires`/`@listens` en eventos y documentación explícita del HTML requerido por cada página y componente.
+  5. *Documentación (`README.md` y `blog/README.md`):* Insignia real de `ci.yml`, enlace de ejecución en verde `#44559705751`, explicación completa de Vercel, `despliegue.yml`, `release.yml`, `humo.spec.js`, el camino de un cambio, reflexión del Sprint 3 y entrada de aprendizaje del Sprint 3 en el blog.
+
+---
+
 ## 3. Matriz de Atribución (Petición del Usuario vs Decisión Técnica de la IA)
 
 | Elemento / Característica | Decidido por | Detalle y Justificación |
@@ -179,6 +191,9 @@ Este documento actúa como la **memoria técnica y el contexto global** del proy
 | **Tests E2E completos con Playwright** | **IA** | Solución al requisito 21 cubriendo ciclos de sesión y CRUD completos sobre Chromium. |
 | **Sustitución de tipos TypeScript en JSDoc** | **IA** | Solución al requisito 23 para compatibilidad estricta con el parser nativo de JSDoc 4. |
 | **Control total y visión global de festivales para administrador** | **Usuario** | Petición explícita: permitir al administrador ver, buscar, editar y borrar todos los festivales creados por cualquier promotor. |
+| **Prohibición de cambiar de repositorio en Sprint 3** | **Usuario** | Petición explícita: mantener `origin` (`fpftoro-docencia/dwec-2dawt-2627-proyectodomeval-jandro-21`) sin cambiar de repositorio. |
+| **Workflows `despliegue.yml` y `release.yml` + `e2e/humo.spec.js`** | **IA** | Solución a los requisitos 25, 26 y 27 del `ENUNCIADO.md` para automatizar E2E sobre despliegues y Releases por tag. |
+| **Enriquecimiento JSDoc (`@typedef`, `@example`, `@listens`, `@fires`, HTML)** | **IA** | Solución al requisito 29 para documentación integral compilada con `npm run docs`. |
 
 ---
 
@@ -636,11 +651,13 @@ flowchart TD
 - Pipeline de GitHub Actions actualizado con trabajo secuencial `E2E`, artefactos de cobertura y reporte Playwright.
 - Documentación técnica JSDoc generada limpiamente (`npm run docs`) y portadas de arquitectura en `README.md` y `blog/README.md`.
 
-### Sprint 3 (`v1.0`): ⏳ Planificado
-- Conexión del repositorio a Vercel con Deployment Checks.
-- Workflows `.github/workflows/despliegue.yml` (E2E contra vistas previas) y `release.yml` (Release automática con zip).
+### Sprint 3 (`v1.0`): 🔄 En curso (Vercel conectado al repo oficial; validando vista previa y E2E desplegado)
+- Repositorio oficial `fpftoro-docencia/dwec-2dawt-2627-proyectodomeval-jandro-21` conectado en Vercel (producción en `https://beatfest.vercel.app`), con *Vercel Authentication* desactivado y *Deployment Checks* (`Calidad`, `Tests`, `E2E`; pendiente añadir `E2E desplegado` tras su primera ejecución).
+- Workflows `.github/workflows/despliegue.yml` (E2E contra vistas previas y producción) y `.github/workflows/release.yml` (Release automática con zip).
 - Prueba de humo en `e2e/humo.spec.js`.
-- Documentación JSDoc en todos los módulos (`npm run docs`).
+- Documentación JSDoc completa en todos los módulos (`npm run docs`).
+- Documentación de despliegue continuo en `README.md` y entrada del Sprint 3 en `blog/README.md`.
+- Pendiente de validar vista previa en PR #5 (`img/pr-comprobaciones.png`), versión retenida (`img/vercel-retenido.png`) y tag `v1.0`.
 
 ---
 
