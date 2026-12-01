@@ -1,5 +1,12 @@
 /**
- * Controlador de la página de inicio de sesión (index.html).
+ * Controlador de la página de inicio de sesión (`index.html`).
+ *
+ * HTML necesario en la página (`index.html`):
+ * - `#form-login`: Formulario de acceso (`novalidate`) con campos `name="nombre"` y `name="clave"`.
+ * - `#error-login-nombre` y `#error-login-clave`: Cajas `.invalid-feedback` enlazadas con `aria-describedby`.
+ * - `#btn-login-enviar`: Botón de envío bloqueado durante el cálculo del hash SHA-256.
+ * - `#zona-avisos`: Región viva con `role="status"` para el sistema de avisos.
+ * - `.btn-theme-toggle`: Botón conmutador de tema claro/oscuro.
  *
  * @module paginas/login
  */
@@ -22,6 +29,8 @@ import { iniciarTema } from '../componentes/tema.js';
  * @param {Storage} [opciones.almacenSesion=sessionStorage]
  * @param {Function} [opciones.resumir=resumirClave]
  * @param {Function} [opciones.navegar]
+ * @listens submit - En `#form-login` para verificar credenciales evitando doble envío.
+ * @fires module:componentes/avisos~aviso
  */
 export function iniciarPaginaLogin(
   documento = document,

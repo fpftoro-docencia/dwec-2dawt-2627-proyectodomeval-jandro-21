@@ -1,7 +1,13 @@
 /**
  * Componente de cabecera compartida para páginas privadas.
- * Actualiza el usuario activo, muestra la opción de 'Usuarios' solo a administradores
+ * Actualiza el usuario activo, muestra la opción de 'Promotores' (`usuarios.html`) solo a administradores
  * y gestiona el cierre de sesión seguro.
+ *
+ * HTML necesario en la página:
+ * - `#cabecera-usuario`: Elemento donde se muestra el nombre del usuario autenticado.
+ * - `#cabecera-rol`: Etiqueta `badge` donde se muestra el rol (`ADMINISTRADOR` / `PROMOTOR`).
+ * - `#enlace-nav-usuarios`: Enlace de navegación a `usuarios.html` (ocultado con `hidden` si no es admin).
+ * - `#btn-cerrar-sesion`: Botón para finalizar la sesión activa.
  *
  * @module componentes/cabecera
  */
@@ -16,6 +22,7 @@ import { iniciarTema } from './tema.js';
  * @param {object} [opciones={}]
  * @param {Storage} [opciones.almacenSesion=sessionStorage]
  * @param {Function} [opciones.navegar]
+ * @listens click - En `#btn-cerrar-sesion` para cerrar la sesión y redirigir a `index.html`.
  */
 export function iniciarCabecera(
   documento = document,

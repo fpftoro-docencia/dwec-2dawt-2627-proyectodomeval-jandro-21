@@ -6,6 +6,25 @@
  */
 
 /**
+ * Resultado uniforme devuelto por cualquier función validadora pura.
+ *
+ * @typedef {object} ResultadoValidacion
+ * @property {boolean} valido - Indica si el valor supera todas las reglas.
+ * @property {string} motivo - Mensaje descriptivo de error en caso de fallo (vacío si es válido).
+ */
+
+/**
+ * Estado detallado de cumplimiento de los requisitos de seguridad de la contraseña.
+ *
+ * @typedef {object} RequisitosClave
+ * @property {boolean} longitud - Mínimo 8 caracteres.
+ * @property {boolean} minuscula - Al menos una letra minúscula Unicode (`\p{Ll}`).
+ * @property {boolean} mayuscula - Al menos una letra mayúscula Unicode (`\p{Lu}`).
+ * @property {boolean} cifra - Al menos un dígito numérico (`\d`).
+ * @property {boolean} valida - True si cumple los 4 requisitos anteriores.
+ */
+
+/**
  * Valida un nombre de usuario.
  * Debe tener entre 3 y 20 caracteres y contener solo letras, números, guiones y guiones bajos.
  *
@@ -59,13 +78,9 @@ export function validarCorreo(correo) {
  * Utiliza Unicode property escapes (\p{Ll} y \p{Lu}) para letras minúsculas y mayúsculas.
  *
  * @param {string} clave
- * @returns {{
- *   longitud: boolean,
- *   minuscula: boolean,
- *   mayuscula: boolean,
- *   cifra: boolean,
- *   valida: boolean
- * }}
+ * @returns {RequisitosClave}
+ * @example
+ * comprobarRequisitosClave('BeatFest1'); // { longitud: true, minuscula: true, mayuscula: true, cifra: true, valida: true }
  */
 export function comprobarRequisitosClave(clave) {
   if (typeof clave !== 'string') {
@@ -96,7 +111,9 @@ export function comprobarRequisitosClave(clave) {
  * Valida una contraseña comprobando que cumpla todos los requisitos.
  *
  * @param {string} clave
- * @returns {{ valido: boolean, motivo: string }}
+ * @returns {ResultadoValidacion}
+ * @example
+ * validarClave('BeatFest2026'); // { valido: true, motivo: '' }
  */
 export function validarClave(clave) {
   const req = comprobarRequisitosClave(clave);
@@ -123,7 +140,9 @@ export function validarClave(clave) {
  *
  * @param {string} clave
  * @param {string} repetirClave
- * @returns {{ valido: boolean, motivo: string }}
+ * @returns {ResultadoValidacion}
+ * @example
+ * validarRepeticionClave('BeatFest1', 'BeatFest1'); // { valido: true, motivo: '' }
  */
 export function validarRepeticionClave(clave, repetirClave) {
   if (!repetirClave) {
@@ -139,7 +158,9 @@ export function validarRepeticionClave(clave, repetirClave) {
  * Valida la casilla de aceptación de términos del servicio.
  *
  * @param {boolean} aceptado
- * @returns {{ valido: boolean, motivo: string }}
+ * @returns {ResultadoValidacion}
+ * @example
+ * validarTerminos(true); // { valido: true, motivo: '' }
  */
 export function validarTerminos(aceptado) {
   if (aceptado !== true) {
@@ -220,7 +241,9 @@ export function validarFechaEvento(fechaStr, fechaReferencia = new Date()) {
  * Valida la selección del género musical principal.
  *
  * @param {string} genero
- * @returns {{ valido: boolean, motivo: string }}
+ * @returns {ResultadoValidacion}
+ * @example
+ * validarGeneroMusical('rock'); // { valido: true, motivo: '' }
  */
 export function validarGeneroMusical(genero) {
   const generosPermitidos = ['rock', 'electronic', 'indie', 'metal', 'urban', 'pop'];
@@ -257,7 +280,9 @@ export function validarAforoMaximo(aforo) {
  * Valida el tipo de acceso al recinto.
  *
  * @param {string} tipo
- * @returns {{ valido: boolean, motivo: string }}
+ * @returns {ResultadoValidacion}
+ * @example
+ * validarTipoAcceso('vip'); // { valido: true, motivo: '' }
  */
 export function validarTipoAcceso(tipo) {
   const tiposValidos = ['general', 'vip', 'barra_libre'];
@@ -290,7 +315,9 @@ export function validarSuplementoVip(importe) {
  * Valida un patrocinador del grupo dinámico.
  *
  * @param {string} patrocinador
- * @returns {{ valido: boolean, motivo: string }}
+ * @returns {ResultadoValidacion}
+ * @example
+ * validarPatrocinador('Monster'); // { valido: true, motivo: '' }
  */
 export function validarPatrocinador(patrocinador) {
   if (typeof patrocinador !== 'string' || patrocinador.trim().length === 0) {

@@ -5,6 +5,14 @@
  */
 import { leer, guardar, eliminar } from './almacen.js';
 
+/**
+ * Datos de la sesión activa almacenados en `sessionStorage`.
+ *
+ * @typedef {object} Sesion
+ * @property {string} nombre - Nombre del usuario autenticado.
+ * @property {'administrador' | 'usuario'} rol - Rol asignado al usuario en el sistema.
+ */
+
 export const CLAVE_SESION = 'sesion';
 export const obtenerUsuarioActual = obtenerSesion;
 
@@ -13,7 +21,7 @@ export const obtenerUsuarioActual = obtenerSesion;
  * Devuelve null si no hay sesión o si la información almacenada está corrupta.
  *
  * @param {Storage|object} [almacen=sessionStorage]
- * @returns {{ nombre: string, rol: string } | null}
+ * @returns {Sesion | null}
  */
 export function obtenerSesion(almacen = sessionStorage) {
   const sesion = leer(almacen, CLAVE_SESION, null);

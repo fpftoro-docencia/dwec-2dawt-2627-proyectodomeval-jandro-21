@@ -6,6 +6,37 @@
 import { resumirClave } from '../clave.js';
 import { leer, guardar } from './almacen.js';
 
+/**
+ * Registro completo de usuario almacenado en `localStorage`.
+ *
+ * @typedef {object} Usuario
+ * @property {string} id - Identificador único del usuario (`usr_...`).
+ * @property {string} nombre - Nombre de usuario único.
+ * @property {string} correo - Correo electrónico normalizado en minúsculas.
+ * @property {string} claveHash - Resumen criptográfico SHA-256 de la contraseña.
+ * @property {'administrador' | 'usuario'} rol - Rol de permisos en la plataforma.
+ * @property {string} creadoEn - Fecha de alta en formato ISO 8601.
+ */
+
+/**
+ * Proyección pública de un usuario sin el hash de su contraseña.
+ *
+ * @typedef {object} UsuarioPublico
+ * @property {string} id - Identificador único del usuario.
+ * @property {string} nombre - Nombre de usuario.
+ * @property {string} correo - Correo electrónico.
+ * @property {'administrador' | 'usuario'} rol - Rol del usuario.
+ */
+
+/**
+ * Datos de entrada requeridos para registrar un nuevo usuario.
+ *
+ * @typedef {object} DatosRegistro
+ * @property {string} nombre - Nombre de usuario elegido.
+ * @property {string} correo - Correo electrónico.
+ * @property {string} clave - Contraseña en texto claro antes de calcular el resumen SHA-256.
+ */
+
 export const CLAVE_USUARIOS = 'usuarios';
 
 /**
@@ -13,7 +44,7 @@ export const CLAVE_USUARIOS = 'usuarios';
  * Si los datos están dañados o no es un array, devuelve una lista vacía.
  *
  * @param {Storage|object} [almacen=localStorage]
- * @returns {Array<object>}
+ * @returns {Array<Usuario>}
  */
 export function obtenerUsuarios(almacen = localStorage) {
   const datos = leer(almacen, CLAVE_USUARIOS, []);

@@ -1,10 +1,19 @@
 /**
- * Controlador de la página del catálogo y cartel de festivales (listado.html).
+ * Controlador de la página del catálogo y cartel de festivales (`listado.html`).
  * Implementa búsqueda con debounce insensible a mayúsculas y acentos,
  * renderizado mediante template y textContent (inmune a XSS),
- * paginación sincronizada con la URL e interfaz modal accesible con <dialog>.
+ * paginación sincronizada con la URL e interfaz modal accesible con `<dialog>`.
  * Soporta control global para administradores: visualización y gestión de las
  * jornadas de todos los promotores de la plataforma.
+ *
+ * HTML necesario en la página (`listado.html`):
+ * - Cabecera privada (`#cabecera-usuario`, `#cabecera-rol`, `#enlace-nav-usuarios`, `#btn-cerrar-sesion`).
+ * - `#zona-avisos`: Región viva con `role="status"`.
+ * - `#contenedor-jornadas`: Contenedor de tarjetas del catálogo.
+ * - `#tpl-jornada`: Plantilla `<template>` con clases `.item-jornada`, `.jornada-titulo`, `.jornada-fecha`, `.jornada-aforo`, `.jornada-genero`, `.jornada-licencia`, `.jornada-cif`, `.jornada-telefono`, `.jornada-acceso`, `.jornada-patrocinadores`, `.jornada-propietario`, `.enlace-editar` y `.btn-borrar`.
+ * - `#input-buscador`, `#contador-resultados`, `#mensaje-vacio` y `#nav-paginacion`.
+ * - `#dialog-confirmar-borrado`, `#nombre-jornada-borrar`, `#btn-cancelar-borrado`, `#btn-aceptar-borrado`.
+ * - `#subtitulo-listado` y `.badge-fest-lime` (personalizados cuando accede un administrador).
  *
  * @module paginas/listado
  */
@@ -39,7 +48,10 @@ export function normalizarTexto(texto) {
  * @param {Storage} [opciones.almacenSesion=sessionStorage]
  * @param {Storage} [opciones.almacenJornadas=localStorage]
  * @param {Function} [opciones.navegar]
- * @param {number} [opciones.debounceMs=300] Tiempo de espera para el buscador.
+ * @param {number} [opciones.debounceMs=300] - Tiempo de espera para el buscador.
+ * @listens input - En `#input-buscador` para filtrar con debounce de 300 ms.
+ * @listens click - Delegado en `#contenedor-jornadas` para `.btn-borrar`, y en `#btn-cancelar-borrado` / `#btn-aceptar-borrado`.
+ * @fires module:componentes/avisos~aviso
  */
 export function iniciarPaginaListado(
   documento = document,
