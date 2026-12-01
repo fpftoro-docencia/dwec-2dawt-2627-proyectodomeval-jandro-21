@@ -1,0 +1,97 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  comprobar:
+    name: Comprobar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v7
+
+      - name: Instalar Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Comprobar linters y formato
+        run: |
+          npm run lint
+          npm run format:check
+
+      - name: Ejecutar pruebas unitarias y de integración
+        run: npm test
+
+  humo:
+    name: Humo
+    needs: comprobar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v7
+
+      - name: Instalar Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Instalar navegador Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Ejecutar prueba de humo en producción
+        env:
+          BASE_URL: https://beatfest.vercel.app
+        run: npx playwright test e2e/humo.spec.js
+
+      - name: Subir informe de prueba de humo en caso de fallo
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informe-humo
+          path: playwright-report/
+
+  release:
+    name: Release
+    needs: humo
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v7
+
+      - name: Instalar Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Construir la web en dist/
+        run: npm run build
+
+      - name: Empaquetar la web en un archivo zip
+        run: (cd dist && zip -r "../beatfest-${{ github.ref_name }}.zip" .)
+
+      - name: Crear Release en GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" "beatfest-${{ github.ref_name }}.zip" \
+            --title "BeatFest Manager ${{ github.ref_name }}" \
+            --generate-notes
