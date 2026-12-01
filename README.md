@@ -472,7 +472,7 @@ El orden responde al principio de «fallo temprano» (*fail-fast*): si el códig
 
 - **Construcción y salida (`vercel.json`):** El proyecto utiliza el *Framework Preset* **Other**, ejecutando `npm run build` (`scripts/construir.js`) para copiar las páginas HTML de la raíz, `css/`, `js/` y el CSS de Bootstrap desde `node_modules/` hacia la carpeta de salida `dist/`.
 - **Acceso público en vistas previas:** Se desactiva la protección *Vercel Authentication* en los ajustes del proyecto para que tanto el navegador del usuario como los corredores efímeros de Playwright en GitHub Actions puedan navegar a las URLs de vista previa y producción sin encontrarse una pantalla de inicio de sesión de Vercel. Asimismo, en **Settings → Git** se mantiene activada la opción **`deployment_status Events`** para que Vercel dispare el evento `deployment_status` en GitHub tras cada vista previa y despliegue.
-- **Deployment Checks:** Vercel está configurado para exigir en verde los trabajos **`Calidad`**, **`Tests`**, **`E2E`** (de `.github/workflows/ci.yml`) y **`E2E desplegado`** (de `.github/workflows/despliegue.yml`) antes de asignar el dominio de producción al nuevo despliegue. Si cualquiera de estas comprobaciones falla, Vercel retiene el despliegue y los usuarios finales continúan viendo la última versión estable.
+- **Deployment Checks:** Vercel está configurado para exigir en verde los trabajos **`Calidad`**, **`Tests`** y **`E2E`** (de `.github/workflows/ci.yml`) antes de asignar el dominio de producción al nuevo despliegue; además, en cada vista previa de *Pull Request* y en cada despliegue emitido por `deployment_status`, `.github/workflows/despliegue.yml` ejecuta **`E2E desplegado`** contra la URL real desplegada. Si cualquiera de las comprobaciones exigidas falla, Vercel retiene el despliegue y los usuarios finales continúan viendo la última versión estable.
 
 ### 2. Workflows de despliegue y release (`despliegue.yml`, `release.yml` y prueba de humo)
 
@@ -489,7 +489,7 @@ El orden responde al principio de «fallo temprano» (*fail-fast*): si el códig
 2. En paralelo, GitHub Actions inicia el *workflow* `ci.yml` (`Calidad` → `Tests` con umbral de cobertura → `E2E` contra `serve`) y Vercel construye una **vista previa** aislada de la rama sin afectar a producción.
 3. Cuando Vercel termina la vista previa, emite un evento `deployment_status` que dispara `despliegue.yml` (`E2E desplegado`) ejecutando las pruebas Playwright directamente sobre esa URL de vista previa.
 4. Solo si todas las comprobaciones están en verde se fusiona la *Pull Request* en `main`.
-5. Al integrarse en `main`, se vuelven a ejecutar `ci.yml` y el despliegue de Vercel; Vercel **retiene** la publicación en el dominio de producción hasta que `Calidad`, `Tests`, `E2E` y `E2E desplegado` terminen en verde. Si algo falla, la web pública sigue sirviendo la última versión válida.
+5. Al integrarse en `main`, se vuelven a ejecutar `ci.yml` y el despliegue de Vercel; Vercel **retiene** la publicación en el dominio de producción hasta que `Calidad`, `Tests` y `E2E` terminen en verde y dispara `despliegue.yml` (`E2E desplegado`) tras `deployment_status: success`. Si algo falla, la web pública sigue sirviendo la última versión válida.
 6. Finalmente, al crear y subir un *tag* (`git tag v1.0 && git push origin v1.0`), `release.yml` valida el proyecto, ejecuta la prueba de humo sobre la web en producción y publica automáticamente la Release en GitHub con el paquete `.zip` de `dist/`.
 
 **Web publicada:** [https://beatfest.vercel.app](https://beatfest.vercel.app)
